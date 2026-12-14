@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path')
+process.chdir(__dirname)
+const meta={name:'boardguard-eda',uuid:'29ceba03d4014de5bffed74aab51babc',displayName:'BoardGuard 原理图审查',description:'本地检查网络和引脚约束，可选 AI 复核',version:'1.0.0',publisher:'BoardGuard',engines:{eda:'^3.2.0 || ^4.0.0'},license:'MIT',repository:{type:'git',url:'https://github.com/sklllll1/BoardGuard-EDA'},categories:'Other',keywords:['Tool'],activationEvents:{},entry:'./dist/index',dependentExtensions:{},headerMenus:{sch:[{id:'boardguardMenu',title:'BoardGuard',menuItems:[{id:'review',title:'审查当前原理图',registerFn:'openReview'}]}]}}
+const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'bg-'))
+fs.mkdirSync(path.join(dir,'dist'))
+fs.writeFileSync(path.join(dir,'extension.json'),JSON.stringify(meta,null,2))
+fs.writeFileSync(path.join(dir,'dist/index.js'),"var edaEsbuildExportName=(()=>({activate:()=>{},openReview:async()=>eda.sys_IFrame.openIFrame('/BoardGuard.html',1040,730,'boardguardReview',{title:'BoardGuard'})}))();")
+fs.copyFileSync('BoardGuard.html',path.join(dir,'BoardGuard.html'))
+require('child_process').execFileSync('tar',['-a','-cf',path.resolve('BoardGuard.zip'),'-C',dir,'extension.json','dist/index.js','BoardGuard.html'])
+fs.renameSync('BoardGuard.zip','BoardGuard.eext')
